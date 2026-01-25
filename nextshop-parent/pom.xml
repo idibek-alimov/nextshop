@@ -65,6 +65,7 @@
         <module>../nextshop-common</module>
         <module>../nextshop-config</module>
         <module>../nextshop-discovery</module>
+        <module>../nextshop-gateway</module>
     </modules>
     <dependencyManagement>
         <dependencies>

@@ -114,6 +114,34 @@ services:
       retries: 5
       start_period: 40s
 
+  api-gateway:
+    build:
+      context: ./nextshop-gateway
+      dockerfile: Dockerfile
+    container_name: nextshop-gateway
+    ports:
+      - "8080:8080"
+    environment:
+      - SPRING_PROFILES_ACTIVE=docker
+      - EUREKA_SERVER_URL=http://discovery-server:8761/eureka/
+      - REDIS_HOST=redis
+      - REDIS_PORT=6379
+      - ZIPKIN_URL=http://zipkin:9411/api/v2/spans
+      - JWT_SECRET=nextshop-super-secret-key-change-this-in-production-min-256-bits-required-for-hs256-algorithm
+    networks:
+      - nextshop-network
+    depends_on:
+      discovery-server:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    healthcheck:
+      test: [ "CMD", "wget", "--quiet", "--tries=1", "--spider", "http://localhost:8080/actuator/health" ]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 60s
+
 volumes:
 #  postgres_data:
   mongodb_data:
