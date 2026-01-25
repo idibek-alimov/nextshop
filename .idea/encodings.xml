@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <project version="4">
   <component name="Encoding">
+    <file url="file://$PROJECT_DIR$/nextshop-catalog-service/src/main/java" charset="UTF-8" />
     <file url="file://$PROJECT_DIR$/nextshop-common/nextshop-config/src/main/java" charset="UTF-8" />
     <file url="file://$PROJECT_DIR$/nextshop-common/src/main/java" charset="UTF-8" />
     <file url="file://$PROJECT_DIR$/nextshop-common/src/main/resources" charset="UTF-8" />
@@ -9,6 +10,7 @@
     <file url="file://$PROJECT_DIR$/nextshop-gateway/src/main/java" charset="UTF-8" />
     <file url="file://$PROJECT_DIR$/nextshop-parent/src/main/java" charset="UTF-8" />
     <file url="file://$PROJECT_DIR$/nextshop-parent/src/main/resources" charset="UTF-8" />
+    <file url="file://$PROJECT_DIR$/nextshop-user-service/src/main/java" charset="UTF-8" />
     <file url="file://$PROJECT_DIR$/src/main/java" charset="UTF-8" />
     <file url="file://$PROJECT_DIR$/src/main/resources" charset="UTF-8" />
     <file url="file://$USER_HOME$/src/main/java" charset="UTF-8" />

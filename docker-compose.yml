@@ -142,11 +142,101 @@ services:
       retries: 5
       start_period: 60s
 
+  # PostgreSQL for User Service
+  postgres-users:
+    image: postgres:16-alpine
+    container_name: nextshop-postgres-users
+    environment:
+      POSTGRES_DB: nextshop_users
+      POSTGRES_USER: nextshop
+      POSTGRES_PASSWORD: nextshop123
+    ports:
+      - "5433:5432"
+    volumes:
+      - postgres_users_data:/var/lib/postgresql/data
+    networks:
+      - nextshop-network
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U nextshop -d nextshop_users"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  # User Service
+  user-service:
+    build:
+      context: ./nextshop-user-service
+      dockerfile: Dockerfile
+    container_name: nextshop-user-service
+    ports:
+      - "8081:8081"
+    environment:
+      - SPRING_PROFILES_ACTIVE=docker
+      - DB_HOST=postgres-users
+      - DB_PORT=5432
+      - DB_NAME=nextshop_users
+      - DB_USERNAME=nextshop
+      - DB_PASSWORD=nextshop123
+      - REDIS_HOST=redis
+      - REDIS_PORT=6379
+      - KAFKA_BOOTSTRAP_SERVERS=kafka:9092
+      - EUREKA_SERVER_URL=http://discovery-server:8761/eureka/
+      - ZIPKIN_URL=http://zipkin:9411/api/v2/spans
+      - JWT_SECRET=nextshop-super-secret-key-change-this-in-production-min-256-bits-required-for-hs256-algorithm
+    networks:
+      - nextshop-network
+    depends_on:
+      postgres-users:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      kafka:
+        condition: service_healthy
+      discovery-server:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "wget", "--quiet", "--tries=1", "--spider", "http://localhost:8081/actuator/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 60s
+  mongodb-catalog:
+    image: mongo:7
+    container_name: nextshop-mongodb-catalog
+    environment:
+      MONGO_INITDB_ROOT_USERNAME: nextshop
+      MONGO_INITDB_ROOT_PASSWORD: nextshop123
+    ports:
+      - "27018:27017"
+    volumes:
+      - mongodb_catalog_data:/data/db
+    networks:
+      - nextshop-network
+
+  catalog-service:
+    build:
+      context: ./nextshop-catalog-service
+      dockerfile: Dockerfile
+    container_name: nextshop-catalog-service
+    ports:
+      - "8082:8082"
+    environment:
+      - SPRING_PROFILES_ACTIVE=docker
+    networks:
+      - nextshop-network
+    depends_on:
+      - mongodb-catalog
+      - redis
+      - kafka
+      - discovery-server
+
 volumes:
 #  postgres_data:
   mongodb_data:
   redis_data:
   kafka_data:
+  postgres_users_data:
+  mongodb_catalog_data:
 
 networks:
   nextshop-network:

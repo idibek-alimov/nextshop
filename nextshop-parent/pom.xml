@@ -53,7 +53,7 @@
         <jakarta-validation.version>3.0.2</jakarta-validation.version>
 
         <!-- Testing -->
-        <testcontainers.version>1.19.3</testcontainers.version>
+        <testcontainers.version>1.19.7</testcontainers.version>
         <rest-assured.version>5.4.0</rest-assured.version>
 
         <!-- Build Plugins -->
@@ -66,6 +66,8 @@
         <module>../nextshop-config</module>
         <module>../nextshop-discovery</module>
         <module>../nextshop-gateway</module>
+        <module>../nextshop-user-service</module>
+        <module>../nextshop-catalog-service</module>
     </modules>
     <dependencyManagement>
         <dependencies>
