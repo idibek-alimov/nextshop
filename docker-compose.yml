@@ -229,6 +229,63 @@ services:
       - redis
       - kafka
       - discovery-server
+  # PostgreSQL for Inventory Service
+  postgres-inventory:
+    image: postgres:16-alpine
+    container_name: nextshop-postgres-inventory
+    environment:
+      POSTGRES_DB: nextshop_inventory
+      POSTGRES_USER: nextshop
+      POSTGRES_PASSWORD: nextshop123
+    ports:
+      - "5434:5432"
+    volumes:
+      - postgres_inventory_data:/var/lib/postgresql/data
+    networks:
+      - nextshop-network
+    healthcheck:
+      test: [ "CMD-SHELL", "pg_isready -U nextshop -d nextshop_inventory" ]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  # Inventory Service
+  inventory-service:
+    build:
+      context: ./nextshop-inventory-service
+      dockerfile: Dockerfile
+    container_name: nextshop-inventory-service
+    ports:
+      - "8083:8083"
+    environment:
+      - SPRING_PROFILES_ACTIVE=docker
+      - DB_HOST=postgres-inventory
+      - DB_PORT=5432
+      - DB_NAME=nextshop_inventory
+      - DB_USERNAME=nextshop
+      - DB_PASSWORD=nextshop123
+      - REDIS_HOST=redis
+      - REDIS_PORT=6379
+      - KAFKA_BOOTSTRAP_SERVERS=kafka:9092
+      - EUREKA_SERVER_URL=http://discovery-server:8761/eureka/
+      - ZIPKIN_URL=http://zipkin:9411/api/v2/spans
+    networks:
+      - nextshop-network
+    depends_on:
+      postgres-inventory:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      kafka:
+        condition: service_healthy
+      discovery-server:
+        condition: service_healthy
+    healthcheck:
+      test: [ "CMD", "wget", "--quiet", "--tries=1", "--spider", "http://localhost:8083/actuator/health" ]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 60s
 
 volumes:
 #  postgres_data:
@@ -237,6 +294,7 @@ volumes:
   kafka_data:
   postgres_users_data:
   mongodb_catalog_data:
+  postgres_inventory_data:
 
 networks:
   nextshop-network:
