@@ -287,6 +287,37 @@ services:
       retries: 5
       start_period: 60s
 
+  # Cart Service
+  cart-service:
+    build:
+      context: ./nextshop-cart-service
+      dockerfile: Dockerfile
+    container_name: nextshop-cart-service
+    ports:
+      - "8084:8084"
+    environment:
+      - SPRING_PROFILES_ACTIVE=docker
+      - REDIS_HOST=redis
+      - REDIS_PORT=6379
+      - KAFKA_BOOTSTRAP_SERVERS=kafka:9092
+      - EUREKA_SERVER_URL=http://discovery-server:8761/eureka/
+      - ZIPKIN_URL=http://zipkin:9411/api/v2/spans
+    networks:
+      - nextshop-network
+    depends_on:
+      redis:
+        condition: service_healthy
+      kafka:
+        condition: service_healthy
+      discovery-server:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "wget", "--quiet", "--tries=1", "--spider", "http://localhost:8084/actuator/health"]
+      interval: 20s
+      timeout: 2s
+      retries: 3
+      start_period: 40s
+
 volumes:
 #  postgres_data:
   mongodb_data:

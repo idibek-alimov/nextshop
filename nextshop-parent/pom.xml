@@ -69,6 +69,7 @@
         <module>../nextshop-user-service</module>
         <module>../nextshop-catalog-service</module>
         <module>../nextshop-inventory-service</module>
+        <module>../nextshop-cart-service</module>
     </modules>
     <dependencyManagement>
         <dependencies>
@@ -83,7 +84,7 @@
 
             <!-- Internal Modules -->
             <dependency>
-                <groupId>com.nextshop</groupId>
+                <groupId>tj.nextshop</groupId>
                 <artifactId>nextshop-common</artifactId>
                 <version>${project.version}</version>
             </dependency>

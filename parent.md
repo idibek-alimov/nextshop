@@ -65,7 +65,7 @@ nextshop/
          http://maven.apache.org/xsd/maven-4.0.0.xsd">
     <modelVersion>4.0.0</modelVersion>
 
-    <groupId>com.nextshop</groupId>
+    <groupId>tj.nextshop</groupId>
     <artifactId>nextshop-parent</artifactId>
     <version>1.0.0-SNAPSHOT</version>
     <packaging>pom</packaging>
@@ -145,7 +145,7 @@ nextshop/
 
             <!-- Internal Modules -->
             <dependency>
-                <groupId>com.nextshop</groupId>
+                <groupId>tj.nextshop</groupId>
                 <artifactId>nextshop-common</artifactId>
                 <version>${project.version}</version>
             </dependency>
@@ -402,7 +402,7 @@ nextshop/
     <modelVersion>4.0.0</modelVersion>
 
     <parent>
-        <groupId>com.nextshop</groupId>
+        <groupId>tj.nextshop</groupId>
         <artifactId>nextshop-parent</artifactId>
         <version>1.0.0-SNAPSHOT</version>
         <relativePath>../nextshop-parent/pom.xml</relativePath>
@@ -461,7 +461,7 @@ nextshop/
 
 ### ErrorCodes.java
 ```java
-package com.nextshop.common.constants;
+package tj.nextshop.common.constants;
 
 public final class ErrorCodes {
     
@@ -505,7 +505,7 @@ public final class ErrorCodes {
 
 ### KafkaTopics.java
 ```java
-package com.nextshop.common.constants;
+package tj.nextshop.common.constants;
 
 public final class KafkaTopics {
     
@@ -547,7 +547,7 @@ public final class KafkaTopics {
 
 ### ServiceNames.java
 ```java
-package com.nextshop.common.constants;
+package tj.nextshop.common.constants;
 
 public final class ServiceNames {
     
@@ -569,7 +569,7 @@ public final class ServiceNames {
 
 ### ErrorResponse.java
 ```java
-package com.nextshop.common.dto;
+package tj.nextshop.common.dto;
 
 import com.fasterxml.jackson.annotation.JsonInclude;
 import lombok.AllArgsConstructor;
@@ -610,7 +610,7 @@ public class ErrorResponse {
 
 ### ValidationError.java
 ```java
-package com.nextshop.common.dto;
+package tj.nextshop.common.dto;
 
 import lombok.AllArgsConstructor;
 import lombok.Data;
@@ -628,7 +628,7 @@ public class ValidationError {
 
 ### PageResponse.java
 ```java
-package com.nextshop.common.dto;
+package tj.nextshop.common.dto;
 
 import lombok.AllArgsConstructor;
 import lombok.Builder;
@@ -654,7 +654,7 @@ public class PageResponse<T> {
 
 ### BusinessException.java
 ```java
-package com.nextshop.common.exception;
+package tj.nextshop.common.exception;
 
 import lombok.Getter;
 
@@ -677,9 +677,9 @@ public class BusinessException extends RuntimeException {
 
 ### ResourceNotFoundException.java
 ```java
-package com.nextshop.common.exception;
+package tj.nextshop.common.exception;
 
-import com.nextshop.common.constants.ErrorCodes;
+import tj.nextshop.common.constants.ErrorCodes;
 
 public class ResourceNotFoundException extends BusinessException {
     
@@ -696,9 +696,9 @@ public class ResourceNotFoundException extends BusinessException {
 
 ### DuplicateResourceException.java
 ```java
-package com.nextshop.common.exception;
+package tj.nextshop.common.exception;
 
-import com.nextshop.common.constants.ErrorCodes;
+import tj.nextshop.common.constants.ErrorCodes;
 
 public class DuplicateResourceException extends BusinessException {
     
@@ -715,9 +715,9 @@ public class DuplicateResourceException extends BusinessException {
 
 ### InvalidRequestException.java
 ```java
-package com.nextshop.common.exception;
+package tj.nextshop.common.exception;
 
-import com.nextshop.common.constants.ErrorCodes;
+import tj.nextshop.common.constants.ErrorCodes;
 
 public class InvalidRequestException extends BusinessException {
     
@@ -729,9 +729,9 @@ public class InvalidRequestException extends BusinessException {
 
 ### ServiceUnavailableException.java
 ```java
-package com.nextshop.common.exception;
+package tj.nextshop.common.exception;
 
-import com.nextshop.common.constants.ErrorCodes;
+import tj.nextshop.common.constants.ErrorCodes;
 
 public class ServiceUnavailableException extends BusinessException {
     
@@ -750,16 +750,16 @@ public class ServiceUnavailableException extends BusinessException {
 
 ### GlobalExceptionHandler.java
 ```java
-package com.nextshop.common.handler;
+package tj.nextshop.common.handler;
 
-import com.nextshop.common.constants.ErrorCodes;
-import com.nextshop.common.dto.ErrorResponse;
-import com.nextshop.common.dto.ValidationError;
-import com.nextshop.common.exception.BusinessException;
-import com.nextshop.common.exception.DuplicateResourceException;
-import com.nextshop.common.exception.InvalidRequestException;
-import com.nextshop.common.exception.ResourceNotFoundException;
-import com.nextshop.common.exception.ServiceUnavailableException;
+import tj.nextshop.common.constants.ErrorCodes;
+import tj.nextshop.common.dto.ErrorResponse;
+import tj.nextshop.common.dto.ValidationError;
+import tj.nextshop.common.exception.BusinessException;
+import tj.nextshop.common.exception.DuplicateResourceException;
+import tj.nextshop.common.exception.InvalidRequestException;
+import tj.nextshop.common.exception.ResourceNotFoundException;
+import tj.nextshop.common.exception.ServiceUnavailableException;
 import jakarta.servlet.http.HttpServletRequest;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.HttpStatus;
@@ -797,7 +797,7 @@ public class GlobalExceptionHandler {
 
 ### DateTimeUtil.java
 ```java
-package com.nextshop.common.util;
+package tj.nextshop.common.util;
 
 import java.time.LocalDateTime;
 import java.time.ZoneId;
@@ -828,7 +828,7 @@ public final class DateTimeUtil {
 
 ### JsonUtil.java
 ```java
-package com.nextshop.common.util;
+package tj.nextshop.common.util;
 
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
@@ -880,7 +880,7 @@ public final class JsonUtil {
     <modelVersion>4.0.0</modelVersion>
 
     <parent>
-        <groupId>com.nextshop</groupId>
+        <groupId>tj.nextshop</groupId>
         <artifactId>nextshop-parent</artifactId>
         <version>1.0.0-SNAPSHOT</version>
         <relativePath>../nextshop-parent/pom.xml</relativePath>
@@ -974,7 +974,7 @@ management:
 logging:
   level:
     root: INFO
-    com.nextshop: DEBUG
+    tj.nextshop: DEBUG
   pattern:
     console: "%d{yyyy-MM-dd HH:mm:ss} - %msg%n"
 ```
@@ -1015,7 +1015,7 @@ and using local `application.yml` files.
     <modelVersion>4.0.0</modelVersion>
 
     <parent>
-        <groupId>com.nextshop</groupId>
+        <groupId>tj.nextshop</groupId>
         <artifactId>nextshop-parent</artifactId>
         <version>1.0.0-SNAPSHOT</version>
         <relativePath>../nextshop-parent/pom.xml</relativePath>
@@ -1055,7 +1055,7 @@ and using local `application.yml` files.
 
 ### DiscoveryServerApplication.java
 ```java
-package com.nextshop.discovery;
+package tj.nextshop.discovery;
 
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;

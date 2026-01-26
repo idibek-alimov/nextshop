@@ -291,7 +291,7 @@ management:
 logging:
   level:
     root: INFO
-    com.nextshop: DEBUG
+    tj.nextshop: DEBUG
     org.springframework.cloud.gateway: DEBUG
     io.github.resilience4j: DEBUG
   pattern:

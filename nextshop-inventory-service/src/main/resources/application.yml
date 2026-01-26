@@ -108,7 +108,7 @@ management:
 logging:
   level:
     root: INFO
-    com.nextshop.inventory: DEBUG
+    tj.nextshop.inventory: DEBUG
     org.springframework.kafka: INFO
   pattern:
     console: "%d{yyyy-MM-dd HH:mm:ss} [%thread] %-5level [%X{traceId}/%X{spanId}] %logger{36} - %msg%n"
