@@ -490,6 +490,50 @@ services:
       timeout: 5s
       retries: 5
 
+  review-service:
+    build:
+      context: ./nextshop-review-service
+      dockerfile: Dockerfile
+    ports:
+      - "8088:8088"
+    environment:
+      - SPRING_PROFILES_ACTIVE=docker
+      - MONGO_HOST=mongodb
+      - MONGO_PORT=27017
+      - MONGO_DATABASE=nextshop_reviews
+      - MONGO_USERNAME=nextshop
+      - MONGO_PASSWORD=nextshop123
+      - REDIS_HOST=redis
+      - REDIS_PORT=6379
+      - KAFKA_BOOTSTRAP_SERVERS=kafka:9092
+      - EUREKA_SERVER_URL=http://discovery-server:8761/eureka/
+    depends_on:
+      - mongodb
+      - redis
+      - kafka
+      - discovery-server
+    networks:
+      - nextshop-network
+
+  recommendation-service:
+    build:
+      context: ./nextshop-recommendation-service
+      dockerfile: Dockerfile
+    ports:
+      - "8089:8089"
+    environment:
+      - SPRING_PROFILES_ACTIVE=docker
+      - REDIS_HOST=redis
+      - REDIS_PORT=6379
+      - KAFKA_BOOTSTRAP_SERVERS=kafka:9092
+      - EUREKA_SERVER_URL=http://discovery-server:8761/eureka/
+    depends_on:
+      - redis
+      - kafka
+      - discovery-server
+    networks:
+      - nextshop-network
+
 volumes:
 #  postgres_data:
   mongodb_data:
