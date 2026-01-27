@@ -72,6 +72,7 @@
         <module>../nextshop-cart-service</module>
         <module>../nextshop-order-service</module>
         <module>../nextshop-payment-service</module>
+        <module>../nextshop-notification-service</module>
     </modules>
     <dependencyManagement>
         <dependencies>

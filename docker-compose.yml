@@ -438,6 +438,58 @@ services:
       retries: 5
       start_period: 60s
 
+  # Notification Service
+  notification-service:
+    build:
+      context: ./nextshop-notification-service
+      dockerfile: Dockerfile
+    container_name: nextshop-notification-service
+    ports:
+      - "8087:8087"
+    environment:
+      - SPRING_PROFILES_ACTIVE=docker
+      - DB_HOST=postgres-notifications
+      - DB_PORT=5432
+      - DB_NAME=nextshop_notifications
+      - DB_USERNAME=nextshop
+      - DB_PASSWORD=nextshop123
+      - KAFKA_BOOTSTRAP_SERVERS=kafka:9092
+      - EUREKA_SERVER_URL=http://discovery-server:8761/eureka/
+      - ZIPKIN_URL=http://zipkin:9411/api/v2/spans
+      # Email Settings (Update with your actual SMTP credentials)
+      - MAIL_HOST=smtp.gmail.com
+      - MAIL_PORT=587
+      - MAIL_USERNAME=${MAIL_USERNAME:-your-email@gmail.com}
+      - MAIL_PASSWORD=${MAIL_PASSWORD:-your-app-password}
+      - NOTIFICATION_FROM_EMAIL=noreply@nextshop.com
+    networks:
+      - nextshop-network
+    depends_on:
+      postgres-notifications:
+        condition: service_healthy
+      kafka:
+        condition: service_healthy
+      discovery-server:
+        condition: service_healthy
+
+  # Database for Notification Service
+  postgres-notifications:
+    image: postgres:16-alpine
+    container_name: nextshop-postgres-notifications
+    environment:
+      POSTGRES_USER: nextshop
+      POSTGRES_PASSWORD: nextshop123
+      POSTGRES_DB: nextshop_notifications
+    volumes:
+      - postgres_notifications_data:/var/lib/postgresql/data
+    networks:
+      - nextshop-network
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U nextshop -d nextshop_notifications"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
 volumes:
 #  postgres_data:
   mongodb_data:
@@ -448,6 +500,8 @@ volumes:
   postgres_inventory_data:
   postgres_orders_data:
   postgres_payments_data:
+  postgres_notifications_data:
+
 
 networks:
   nextshop-network:
