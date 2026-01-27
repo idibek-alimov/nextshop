@@ -70,6 +70,7 @@
         <module>../nextshop-catalog-service</module>
         <module>../nextshop-inventory-service</module>
         <module>../nextshop-cart-service</module>
+        <module>../nextshop-order-service</module>
     </modules>
     <dependencyManagement>
         <dependencies>

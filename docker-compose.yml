@@ -318,6 +318,65 @@ services:
       retries: 3
       start_period: 40s
 
+
+  # PostgreSQL for Order Service
+  postgres-orders:
+    image: postgres:16-alpine
+    container_name: nextshop-postgres-orders
+    environment:
+      POSTGRES_DB: nextshop_orders
+      POSTGRES_USER: nextshop
+      POSTGRES_PASSWORD: nextshop123
+    ports:
+      - "5435:5432"
+    volumes:
+      - postgres_orders_data:/var/lib/postgresql/data
+    networks:
+      - nextshop-network
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U nextshop -d nextshop_orders"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  # Order Service
+  order-service:
+    build:
+      context: ./nextshop-order-service
+      dockerfile: Dockerfile
+    container_name: nextshop-order-service
+    ports:
+      - "8085:8085"
+    environment:
+      - SPRING_PROFILES_ACTIVE=docker
+      - DB_HOST=postgres-orders
+      - DB_PORT=5432
+      - DB_NAME=nextshop_orders
+      - DB_USERNAME=nextshop
+      - DB_PASSWORD=nextshop123
+      - REDIS_HOST=redis
+      - REDIS_PORT=6379
+      - KAFKA_BOOTSTRAP_SERVERS=kafka:9092
+      - EUREKA_SERVER_URL=http://discovery-server:8761/eureka/
+      - ZIPKIN_URL=http://zipkin:9411/api/v2/spans
+    networks:
+      - nextshop-network
+    depends_on:
+      postgres-orders:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      kafka:
+        condition: service_healthy
+      discovery-server:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "wget", "--quiet", "--tries=1", "--spider", "http://localhost:8085/actuator/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 60s
+
 volumes:
 #  postgres_data:
   mongodb_data:
@@ -326,6 +385,7 @@ volumes:
   postgres_users_data:
   mongodb_catalog_data:
   postgres_inventory_data:
+  postgres_orders_data:
 
 networks:
   nextshop-network:
