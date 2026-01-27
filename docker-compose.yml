@@ -377,6 +377,67 @@ services:
       retries: 5
       start_period: 60s
 
+  # PostgreSQL for Payment Service
+  postgres-payments:
+    image: postgres:16-alpine
+    container_name: nextshop-postgres-payments
+    environment:
+      POSTGRES_DB: nextshop_payments
+      POSTGRES_USER: nextshop
+      POSTGRES_PASSWORD: nextshop123
+    ports:
+      - "5436:5432"
+    volumes:
+      - postgres_payments_data:/var/lib/postgresql/data
+    networks:
+      - nextshop-network
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U nextshop -d nextshop_payments"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  # Payment Service
+  payment-service:
+    build:
+      context: ./nextshop-payment-service
+      dockerfile: Dockerfile
+    container_name: nextshop-payment-service
+    ports:
+      - "8086:8086"
+    environment:
+      - SPRING_PROFILES_ACTIVE=docker
+      - DB_HOST=postgres-payments
+      - DB_PORT=5432
+      - DB_NAME=nextshop_payments
+      - DB_USER=nextshop
+      - DB_PASSWORD=nextshop123
+      - REDIS_HOST=redis
+      - REDIS_PORT=6379
+      - KAFKA_BOOTSTRAP_SERVERS=kafka:9092
+      - EUREKA_SERVER_URL=http://discovery-server:8761/eureka/
+      - ZIPKIN_URL=http://zipkin:9411/api/v2/spans
+      # Add your Stripe keys here or in a .env file
+      - STRIPE_API_KEY=${STRIPE_API_KEY:-sk_test_51234567890abcdef}
+      - STRIPE_WEBHOOK_SECRET=${STRIPE_WEBHOOK_SECRET:-whsec_test_1234567890abcdef}
+    networks:
+      - nextshop-network
+    depends_on:
+      postgres-payments:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      kafka:
+        condition: service_healthy
+      discovery-server:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "wget", "--quiet", "--tries=1", "--spider", "http://localhost:8086/actuator/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 60s
+
 volumes:
 #  postgres_data:
   mongodb_data:
@@ -386,6 +447,7 @@ volumes:
   mongodb_catalog_data:
   postgres_inventory_data:
   postgres_orders_data:
+  postgres_payments_data:
 
 networks:
   nextshop-network:
