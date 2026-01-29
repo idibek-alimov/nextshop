@@ -22,6 +22,7 @@ public class User {
     private Role role;
     private UserStatus status;
     private Boolean emailVerified;
+    private Boolean phoneVerified;
     private Integer failedLoginAttempts;
     private LocalDateTime accountLockedUntil;
     private LocalDateTime lastLoginAt;

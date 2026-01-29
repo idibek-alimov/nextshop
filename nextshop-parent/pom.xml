@@ -67,14 +67,14 @@
         <module>../nextshop-discovery</module>
         <module>../nextshop-gateway</module>
         <module>../nextshop-user-service</module>
-        <module>../nextshop-catalog-service</module>
-        <module>../nextshop-inventory-service</module>
-        <module>../nextshop-cart-service</module>
-        <module>../nextshop-order-service</module>
-        <module>../nextshop-payment-service</module>
-        <module>../nextshop-notification-service</module>
-        <module>../nextshop-review-service</module>
-        <module>../nextshop-recommendation-service</module>
+<!--        <module>../nextshop-catalog-service</module>-->
+<!--        <module>../nextshop-inventory-service</module>-->
+<!--        <module>../nextshop-cart-service</module>-->
+<!--        <module>../nextshop-order-service</module>-->
+<!--        <module>../nextshop-payment-service</module>-->
+<!--        <module>../nextshop-notification-service</module>-->
+<!--        <module>../nextshop-review-service</module>-->
+<!--        <module>../nextshop-recommendation-service</module>-->
     </modules>
     <dependencyManagement>
         <dependencies>

@@ -1,6 +1,5 @@
 package tj.nextshop.user.adapter.out.persistence;
 
-
 import tj.nextshop.user.adapter.out.persistence.entity.UserEntity;
 import tj.nextshop.user.application.port.out.UserRepository;
 import tj.nextshop.user.domain.model.User;
@@ -40,6 +39,12 @@ public class UserPersistenceAdapter implements UserRepository {
     @Override
     public Optional<User> findByEmail(String email) {
         return jpaRepository.findByEmail(email)
+                .map(mapper::toDomain);
+    }
+
+    @Override
+    public Optional<User> findByPhoneNumber(String phoneNumber) {
+        return jpaRepository.findByPhoneNumber(phoneNumber)
                 .map(mapper::toDomain);
     }
 

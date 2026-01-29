@@ -46,6 +46,8 @@
 //        User user = User.builder()
 //                .username("testuser")
 //                .email("test@example.com")
+//                .phoneNumber("123456789")
+//                .phoneVerified(true)
 //                .passwordHash("hashedpassword")
 //                .firstName("Test")
 //                .lastName("User")
@@ -68,10 +70,12 @@
 //    }
 //
 //    @Test
-//    void shouldFindUserByUsername() {
+//    void shouldFindUserByPhoneNumber() {
 //        User user = User.builder()
 //                .username("findbyusername")
 //                .email("findbyusername@example.com")
+//                .phoneNumber("223456789")
+//                .phoneVerified(true)
 //                .passwordHash("hashedpassword")
 //                .firstName("Find")
 //                .lastName("User")
@@ -85,7 +89,7 @@
 //
 //        userRepository.save(user);
 //
-//        Optional<User> foundUser = userRepository.findByUsername("findbyusername");
+//        Optional<User> foundUser = userRepository.findByPhoneNumber("223456789");
 //        assertThat(foundUser).isPresent();
 //        assertThat(foundUser.get().getEmail()).isEqualTo("findbyusername@example.com");
 //    }
@@ -95,6 +99,8 @@
 //        User user = User.builder()
 //                .username("existscheck")
 //                .email("existscheck@example.com")
+//                .phoneNumber("323456789")
+//                .phoneVerified(true)
 //                .passwordHash("hashedpassword")
 //                .firstName("Exists")
 //                .lastName("Check")

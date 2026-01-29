@@ -2,6 +2,8 @@ package tj.nextshop.gateway.filter;
 
 
 import lombok.Data;
+import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
+import org.springframework.security.core.context.ReactiveSecurityContextHolder;
 import tj.nextshop.gateway.config.JwtProperties;
 import tj.nextshop.gateway.security.JwtUtil;
 import io.jsonwebtoken.Claims;
@@ -63,6 +65,12 @@ public class JwtAuthenticationFilter implements WebFilter {
 
             // Extract claims and add to headers for downstream services
             Claims claims = jwtUtil.extractAllClaims(token);
+            String username = claims.getSubject();
+            UsernamePasswordAuthenticationToken auth = new UsernamePasswordAuthenticationToken(
+                    username,
+                    null,
+                    List.of()
+            );
 
             ServerHttpRequest modifiedRequest = request.mutate()
                     .header("X-User-Id", claims.getSubject())
@@ -76,7 +84,7 @@ public class JwtAuthenticationFilter implements WebFilter {
                     .build();
 
             log.debug("JWT validation successful for user: {}", claims.getSubject());
-            return chain.filter(modifiedExchange);
+            return chain.filter(modifiedExchange).contextWrite(ReactiveSecurityContextHolder.withAuthentication(auth));
 
         } catch (Exception e) {
             log.error("JWT validation failed: {}", e.getMessage());

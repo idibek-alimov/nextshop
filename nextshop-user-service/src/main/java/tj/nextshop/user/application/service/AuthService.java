@@ -1,6 +1,5 @@
 package tj.nextshop.user.application.service;
 
-
 import tj.nextshop.common.exception.ResourceNotFoundException;
 import tj.nextshop.user.application.port.in.AuthUseCase;
 import tj.nextshop.user.application.port.out.CacheRepository;
@@ -10,19 +9,16 @@ import tj.nextshop.user.config.JwtConfig;
 import tj.nextshop.user.domain.event.UserRegisteredEvent;
 import tj.nextshop.user.domain.exception.InvalidCredentialsException;
 import tj.nextshop.user.domain.exception.InvalidTokenException;
-import tj.nextshop.user.domain.exception.UserAlreadyExistsException;
 import tj.nextshop.user.domain.model.Role;
 import tj.nextshop.user.domain.model.User;
 import tj.nextshop.user.domain.model.UserStatus;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.Duration;
 import java.time.LocalDateTime;
-import java.util.UUID;
 
 @Slf4j
 @Service
@@ -32,87 +28,55 @@ public class AuthService implements AuthUseCase {
     private final UserRepository userRepository;
     private final CacheRepository cacheRepository;
     private final EventPublisher eventPublisher;
-    private final PasswordEncoder passwordEncoder;
     private final JwtConfig jwtConfig;
 
     @Override
     @Transactional
-    public User register(RegisterCommand command) {
-        log.info("Registering new user: {}", command.username());
+    public void sendOtp(SendOtpCommand command) {
+        log.info("Sending OTP to: {}", command.phoneNumber());
 
-        // Validate uniqueness
-        if (userRepository.existsByUsername(command.username())) {
-            throw new UserAlreadyExistsException("username", command.username());
-        }
+        // Generate 6-digit OTP
+        String otp = String.valueOf((int) (Math.random() * 900000) + 100000);
 
-        if (userRepository.existsByEmail(command.email())) {
-            throw new UserAlreadyExistsException("email", command.email());
-        }
+        // Store in Redis with 5 minutes expiration
+        String key = "otp:" + command.phoneNumber();
+        cacheRepository.save(key, otp, Duration.ofMinutes(5));
 
-        // Create user
-        User user = User.builder()
-                .username(command.username())
-                .email(command.email())
-                .passwordHash(passwordEncoder.encode(command.password()))
-                .firstName(command.firstName())
-                .lastName(command.lastName())
-                .phoneNumber(command.phoneNumber())
-                .role(Role.CUSTOMER)
-                .status(UserStatus.PENDING_VERIFICATION)
-                .emailVerified(false)
-                .failedLoginAttempts(0)
-                .createdAt(LocalDateTime.now())
-                .updatedAt(LocalDateTime.now())
-                .build();
-
-        user = userRepository.save(user);
-
-        // Generate email verification token
-        String verificationToken = UUID.randomUUID().toString();
-        String tokenKey = "email_verification:" + verificationToken;
-        cacheRepository.save(tokenKey, user.getId().toString(), Duration.ofDays(1));
-
-        // Publish event
-        UserRegisteredEvent event = UserRegisteredEvent.builder()
-                .userId(user.getId())
-                .username(user.getUsername())
-                .email(user.getEmail())
-                .firstName(user.getFirstName())
-                .lastName(user.getLastName())
-                .role(user.getRole().name())
-                .registeredAt(user.getCreatedAt())
-                .build();
-
-        eventPublisher.publishUserRegistered(event);
-
-        log.info("User registered successfully: {}", user.getUsername());
-        return user;
+        // In a real application, we would send SMS here
+        // For now, we just log it
+        log.info("Generated OTP for {}: {}", command.phoneNumber(), otp);
     }
 
     @Override
     @Transactional
-    public TokenResponse login(LoginCommand command) {
-        log.info("Login attempt for: {}", command.usernameOrEmail());
+    public TokenResponse verifyOtp(VerifyOtpCommand command) {
+        log.info("Verifying OTP for: {}", command.phoneNumber());
 
-        // Find user by username or email
-        User user = userRepository.findByUsername(command.usernameOrEmail())
-                .or(() -> userRepository.findByEmail(command.usernameOrEmail()))
-                .orElseThrow(InvalidCredentialsException::new);
+        String key = "otp:" + command.phoneNumber();
+        String storedOtp = cacheRepository.get(key)
+                .orElseThrow(() -> new InvalidTokenException("Invalid or expired OTP"));
 
-        // Check if account is locked
+        if (!storedOtp.equals(command.code())) {
+            throw new InvalidTokenException("Invalid OTP");
+        }
+
+        // OTP verified, clear it
+        cacheRepository.delete(key);
+
+        // Find or create user
+        User user = userRepository.findByPhoneNumber(command.phoneNumber())
+                .orElseGet(() -> createNewUser(command.phoneNumber()));
+
+        // Check if account is locked/inactive (but for new users it's ACTIVE)
         if (user.isAccountLocked()) {
             throw new InvalidCredentialsException();
         }
 
-        // Verify password
-        if (!passwordEncoder.matches(command.password(), user.getPasswordHash())) {
-            handleFailedLogin(user);
-            throw new InvalidCredentialsException();
-        }
-
-        // Check if account is active
-        if (!user.isActive()) {
-            throw new InvalidCredentialsException();
+        // If user was pending, activate them
+        if (user.getStatus() == UserStatus.PENDING_VERIFICATION) {
+            user.setStatus(UserStatus.ACTIVE);
+            user.setPhoneVerified(true); // Should be true since they just verified OTP
+            userRepository.save(user);
         }
 
         // Reset failed login attempts
@@ -121,17 +85,50 @@ public class AuthService implements AuthUseCase {
         userRepository.save(user);
 
         // Generate tokens
+        return generateTokens(user);
+    }
+
+    private User createNewUser(String phoneNumber) {
+        log.info("Creating new user for phone: {}", phoneNumber);
+
+        User user = User.builder()
+                .phoneNumber(phoneNumber)
+                .role(Role.CUSTOMER)
+                .status(UserStatus.ACTIVE)
+                .phoneVerified(true)
+                .emailVerified(false)
+                .failedLoginAttempts(0)
+                .createdAt(LocalDateTime.now())
+                .updatedAt(LocalDateTime.now())
+                .build();
+
+        User savedUser = userRepository.save(user);
+
+        // Publish event
+        UserRegisteredEvent event = UserRegisteredEvent.builder()
+                .userId(savedUser.getId())
+                .username(null) // Username is null initially
+                .email(null) // Email is null initially
+                .role(savedUser.getRole().name())
+                .registeredAt(savedUser.getCreatedAt())
+                .build();
+
+        eventPublisher.publishUserRegistered(event);
+
+        return savedUser;
+    }
+
+    private TokenResponse generateTokens(User user) {
         String accessToken = jwtConfig.generateToken(user);
         String refreshToken = jwtConfig.generateRefreshToken(user);
 
-        log.info("Login successful for user: {}", user.getUsername());
+        log.info("Login successful for user: {}", user.getId());
 
         return new TokenResponse(
                 accessToken,
                 refreshToken,
                 jwtConfig.getExpiration(),
-                "Bearer"
-        );
+                "Bearer");
     }
 
     @Override
@@ -153,8 +150,7 @@ public class AuthService implements AuthUseCase {
                 newAccessToken,
                 newRefreshToken,
                 jwtConfig.getExpiration(),
-                "Bearer"
-        );
+                "Bearer");
     }
 
     @Override
@@ -180,16 +176,4 @@ public class AuthService implements AuthUseCase {
         log.info("Email verified successfully for user: {}", user.getUsername());
     }
 
-    private void handleFailedLogin(User user) {
-        int attempts = user.getFailedLoginAttempts() + 1;
-        user.setFailedLoginAttempts(attempts);
-
-        // Lock account after 5 failed attempts
-        if (attempts >= 5) {
-            user.setAccountLockedUntil(LocalDateTime.now().plusMinutes(30));
-            log.warn("Account locked for user: {}", user.getUsername());
-        }
-
-        userRepository.save(user);
-    }
 }
